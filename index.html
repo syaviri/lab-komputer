@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Visual: Mengenal Sistem Komputer (FOURBA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 800: '#102A43', 900: '#0B1F33' },
+            skybrand: { 50: '#EFF8FF', 100: '#D1E9FF', 500: '#0BA5EC', 600: '#0086C9' },
+            toska: { 50: '#F0FDFA', 100: '#CCFBF1', 500: '#14B8A6', 600: '#0D9488' },
+            aksen: { 50: '#FFF7ED', 400: '#FB923C', 500: '#F97316', 600: '#EA580C' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #EFF8FF 0%, #F0FDFA 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(11, 165, 236, 0.16);
+    }
+    .stage-btn.active {
+      background: linear-gradient(90deg, #0086C9, #0D9488);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(0, 134, 201, 0.28);
+    }
+    .stage-btn.locked {
+      opacity: 0.62;
+      cursor: not-allowed;
+      background: rgba(255,255,255,0.08);
+    }
+    .sub-btn.active {
+      background: #0B1F33;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 31, 51, 0.22);
+    }
+    .flow-node { transition: all 0.35s ease; }
+    .flow-node.highlight {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 4px #F97316, 0 14px 28px rgba(249, 115, 22, 0.28);
+      border-color: #F97316;
+      background-color: #FFF7ED;
+    }
+    .arrow-flow { transition: all 0.35s ease; }
+    .arrow-flow.active { color: #F97316; transform: scale(1.2); }
+    .pulse-speaking { animation: pulseRing 1.2s infinite; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+    .draggable-item {
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .draggable-item:active { cursor: grabbing; }
+    .draggable-item.selected {
+      transform: scale(1.04);
+      border-color: #F97316 !important;
+      background-color: #FFF7ED !important;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.35);
+    }
+    .drop-zone.over {
+      border-color: #0D9488;
+      background-color: #CCFBF1;
+      transform: scale(1.01);
+    }
+    .key-cap { transition: all 0.15s ease; }
+    .key-cap.shift-active {
+      background-color: #F97316 !important;
+      color: white !important;
+      border-color: #EA580C !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.35);
+    }
+    .char-correct { color: #059669; background: #D1FAE5; border-radius: 3px; }
+    .char-wrong { color: #DC2626; background: #FEE2E2; border-radius: 3px; text-decoration: underline; }
+    .char-current { border-bottom: 3px solid #0086C9; background: #D1E9FF; border-radius: 3px; }
+    .hotspot-dot {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: hotspotPulse 2s infinite;
+    }
+    .hotspot-dot:hover, .hotspot-dot.active {
+      transform: scale(1.22);
+      animation: none;
+    }
+    @keyframes hotspotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(249, 115, 22, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+    .mb-part { transition: all 0.25s ease; }
+    .mb-part-glow {
+      filter: drop-shadow(0 0 10px #F97316) brightness(1.18);
+      stroke: #F97316 !important;
+      stroke-width: 3.5 !important;
+    }
+    .spin-fan {
+      transform-origin: 205px 145px;
+      animation: spinSlow 2.6s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .kb-dim { opacity: 0.28; transition: opacity 0.25s ease; }
+    .kb-highlight { opacity: 1; filter: drop-shadow(0 0 4px rgba(249,115,22,0.75)); transition: all 0.25s ease; }
+  </style>
+</head>
+<body class="text-navy-800 antialiased">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl shadow-xl text-white font-semibold text-sm flex items-center gap-2 transition-all"></div>
+
+  <!-- ===================================================== -->
+  <!-- OVERLAY 1: HALAMAN LOGIN SISWA & MODE GURU            -->
+  <!-- ===================================================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-navy-900 via-skybrand-900 to-teal-900 flex items-center justify-center p-4 overflow-y-auto" style="background: linear-gradient(135deg, #0B1F33 0%, #0C4A6E 50%, #115E59 100%);">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <!-- Header Login -->
+      <div class="bg-gradient-to-r from-skybrand-600 to-toska-600 p-6 text-white text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center mb-3 shadow-md">
+          <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+            <path d="M8 20h8M12 16v4"></path>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight">Laboratorium Visual</h1>
+        <p class="text-sm text-skybrand-100 mt-1">Mengenal Sistem Komputer • Informatika SMP</p>
+      </div>
+
+      <!-- Switch Login Siswa / Mode Guru -->
+      <div class="flex border-b border-slate-200 bg-slate-50 p-1.5 gap-1.5">
+        <button id="loginTabSiswa" onclick="switchLoginTab('siswa')" class="flex-1 py-2.5 rounded-xl text-sm font-extrabold bg-white text-skybrand-700 shadow-sm transition">
+          🎒 Login Siswa
+        </button>
+        <button id="loginTabGuru" onclick="switchLoginTab('guru')" class="flex-1 py-2.5 rounded-xl text-sm font-extrabold text-slate-500 hover:text-navy-900 transition">
+          👨‍🏫 Mode Guru
+        </button>
+      </div>
+
+      <!-- Form Login Siswa -->
+      <form id="formLoginSiswa" onsubmit="handleStudentLogin(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 bg-skybrand-50 border border-skybrand-100 p-3 rounded-xl">
+          Isi data dirimu dengan benar agar nilai tugas dan progres belajarmu <strong>tersimpan otomatis</strong> untuk Bapak/Ibu Guru.
+        </p>
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-navy-900 mb-1.5">Nama Lengkap</label>
+          <input id="inpNama" type="text" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-skybrand-500 focus:outline-none text-sm font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-navy-900 mb-1.5">Kelas</label>
+            <select id="inpKelas" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-skybrand-500 focus:outline-none text-sm font-semibold bg-white">
+              <option value="VII A">VII A</option>
+              <option value="VII B">VII B</option>
+              <option value="VIII A">VIII A</option>
+              <option value="VIII B">VIII B</option>
+              <option value="IX A">IX A</option>
+              <option value="IX B">IX B</option>
+              <option value="IX C">IX C</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-navy-900 mb-1.5">Nomor Absen</label>
+            <input id="inpAbsen" type="number" min="1" max="50" required placeholder="Contoh: 12" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-skybrand-500 focus:outline-none text-sm font-semibold" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-skybrand-600 to-toska-600 hover:from-skybrand-500 hover:to-toska-500 text-white font-extrabold text-base shadow-lg transition transform hover:scale-[1.01]">
+          🚀 Mulai Belajar Sekarang
+        </button>
+      </form>
+
+      <!-- Form Login Guru -->
+      <form id="formLoginGuru" onsubmit="handleTeacherLogin(event)" class="hidden p-6 space-y-4">
+        <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 p-3 rounded-xl">
+          Masuk ke <strong>Dashboard Guru</strong> untuk melihat rekap nilai siswa, ekspor CSV/Excel, dan mengatur tautan otomatis ke <strong>Google Sheets</strong>.
+        </p>
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-navy-900 mb-1.5">PIN Guru</label>
+          <input id="inpPinGuru" type="password" required placeholder="Masukkan PIN Guru" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none text-sm font-bold tracking-widest text-center" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-base shadow-lg transition">
+          🔐 Buka Dashboard Guru
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- MODAL: DASHBOARD GURU & PENGATURAN GOOGLE SHEETS      -->
+  <!-- ===================================================== -->
+  <div id="teacherModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Header Modal -->
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">👨‍🏫 Dashboard Guru &amp; Nilai Asesmen</h2>
+          <p class="text-xs text-skybrand-100">Pantau progres siswa, ekspor Excel, &amp; hubungkan ke Google Sheets</p>
+        </div>
+        <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-lg flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Body Modal -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Toggle Mode Bebas & Pengaturan Google Sheets -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Mode Bebas -->
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-navy-900 text-sm">🔓 Mode Bebas (Presentasi Guru)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Buka semua gembok tahap agar guru bisa meloncat ke materi mana saja.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="toggleFreeMode" onchange="toggleFreeMode()" class="sr-only peer">
+              <div class="w-12 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-toska-600 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-6"></div>
+            </label>
+          </div>
+
+          <!-- Status Google Sheets -->
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-navy-900 text-sm">📊 URL Google Apps Script (Google Sheets)</h3>
+              <button onclick="toggleScriptGuide()" class="text-xs font-extrabold text-emerald-700 hover:underline">
+                Panduan Setup?
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <input id="inpSheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 text-xs focus:outline-none focus:border-emerald-600 bg-white" />
+              <button onclick="saveSheetUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">Simpan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panduan Google Apps Script (Tersembunyi default) -->
+        <div id="scriptGuideBox" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-amber-400">📋 Panduan Hubungkan ke Google Sheets (Hanya 2 Menit)</h4>
+            <button onclick="copyAppsScript()" class="px-3 py-1.5 rounded-lg bg-skybrand-600 hover:bg-skybrand-500 text-white text-xs font-bold">Salin Kode Script</button>
+          </div>
+          <ol class="text-xs text-slate-300 list-decimal pl-5 space-y-1">
+            <li>Buka Google Sheets baru di Drive Anda, lalu beri nama baris pertama (header): <code>Waktu | Nama | Kelas | Absen | Progres | Nilai_Akhir | Skor_Mentah | Tahap1 | Tahap2 | Tahap3 | Tahap4</code></li>
+            <li>Klik menu <strong>Ekstensi (Extensions) &gt; Apps Script</strong>.</li>
+            <li>Hapus isi kode lama, lalu tempel (paste) kode di bawah ini:</li>
+          </ol>
+          <pre id="appsScriptCode" class="bg-black/60 text-emerald-300 p-3 rounded-xl text-[11px] overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(),
+    data.nama,
+    data.kelas,
+    data.absen,
+    data.progres + "%",
+    data.nilaiAkhir,
+    data.skor,
+    data.t1 ? "Selesai" : "Belum",
+    data.t2 ? "Selesai" : "Belum",
+    data.t3 ? "Selesai" : "Belum",
+    data.t4 ? "Selesai" : "Belum"
+  ]);
+  return ContentService.createTextOutput("OK").setMimeType(ContentService.MimeType.TEXT);
+}</pre>
+          <ol start="4" class="text-xs text-slate-300 list-decimal pl-5 space-y-1">
+            <li>Klik <strong>Terapkan (Deploy) &gt; Deployment Baru</strong> &gt; Pilih jenis <strong>Aplikasi Web (Web App)</strong>.</li>
+            <li>Atur <em>Siapa yang memiliki akses</em> menjadi <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Deploy</strong>.</li>
+            <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, tempel pada kolom di atas, lalu klik <strong>Simpan</strong>!</li>
+          </ol>
+        </div>
+
+        <!-- Tabel Rekap Nilai Siswa -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-navy-900 text-base">Daftar Rekap Nilai Siswa (Tersimpan Lokal)</h3>
+              <p class="text-[11px] text-slate-500">Nilai Akhir otomatis dikonversi ke skala <strong>0–100</strong> (tidak pernah lebih dari 100).</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-toska-600 hover:bg-toska-700 text-white font-bold text-xs shadow transition">⬇ Ekspor CSV / Excel</button>
+              <button onclick="clearAllRecords()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs border border-red-200 transition">🗑 Hapus Data</button>
+            </div>
+          </div>
+          <div class="border border-slate-200 rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-navy-900 font-extrabold uppercase text-[11px]">
+                <tr>
+                  <th class="p-3 border-b">No</th>
+                  <th class="p-3 border-b">Nama Siswa</th>
+                  <th class="p-3 border-b">Kelas</th>
+                  <th class="p-3 border-b">Absen</th>
+                  <th class="p-3 border-b text-center">Progres</th>
+                  <th class="p-3 border-b text-center">Nilai Akhir (0–100)</th>
+                  <th class="p-3 border-b text-center">Skor Mentah</th>
+                  <th class="p-3 border-b text-center">Status Sinkron</th>
+                </tr>
+              </thead>
+              <tbody id="teacherTableBody" class="divide-y divide-slate-100 bg-white">
+                <!-- Filled by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- HEADER UTAMA APLIKASI (SETELAH LOGIN)                 -->
+  <!-- ===================================================== -->
+  <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-skybrand-500 to-toska-500 flex items-center justify-center shadow shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+            <path d="M8 20h8M12 16v4"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-extrabold">Lab Visual Sistem Komputer</h1>
+          <p class="text-[11px] text-skybrand-100 flex items-center gap-1.5 flex-wrap">
+            <span id="hdrStudentInfo" class="font-bold text-white">Siswa</span>
+            <span>•</span>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 font-semibold">💾 Tersimpan Lokal</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- SCORE, PROGRESS & ACTIONS -->
+      <div class="flex items-center gap-2">
+        <button id="stopAudioBtn" onclick="stopSpeaking()" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-aksen-500 hover:bg-aksen-600 text-white text-xs font-bold shadow">
+          ■ Stop
+        </button>
+        <div class="flex items-center gap-1.5 bg-navy-800 border border-skybrand-500/30 rounded-xl px-3 py-1.5" title="Nilai Akhir dikonversi ke skala 0–100">
+          <span class="text-yellow-400 text-base leading-none">★</span>
+          <div class="leading-none">
+            <div class="text-[9px] uppercase text-skybrand-100">Nilai (Maks 100)</div>
+            <div class="text-sm font-extrabold"><span id="totalScore">0</span></div>
+          </div>
+        </div>
+        <div class="hidden sm:flex items-center gap-1.5 bg-navy-800 border border-toska-500/30 rounded-xl px-3 py-1.5">
+          <div class="leading-none">
+            <div class="text-[9px] uppercase text-toska-100">Progres</div>
+            <div class="text-sm font-extrabold"><span id="progressPct">0</span>%</div>
+          </div>
+        </div>
+        <button onclick="logoutAccount()" title="Ganti Akun / Keluar" class="px-2.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/40 text-red-100 text-xs font-bold transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR MINI -->
+    <div class="w-full h-1.5 bg-navy-800">
+      <div id="topProgressBar" class="h-full bg-gradient-to-r from-skybrand-400 via-toska-400 to-amber-400 transition-all duration-500" style="width: 0%;"></div>
+    </div>
+
+    <!-- 4 TAHAP UTAMA NAVIGASI (PENGUNCIAN BERURUTAN) -->
+    <nav class="bg-navy-800/95 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="tryOpenStage(1)" id="stageBtn-1" class="stage-btn active shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-skybrand-100 hover:bg-white/10 transition flex items-center gap-1.5">
+          <span id="sIcon-1">1️⃣</span> Tahap 1: Dasar
+        </button>
+        <button onclick="tryOpenStage(2)" id="stageBtn-2" class="stage-btn locked shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-skybrand-100 transition flex items-center gap-1.5">
+          <span id="sIcon-2">🔒</span> Tahap 2: Bedah 5 Perangkat
+        </button>
+        <button onclick="tryOpenStage(3)" id="stageBtn-3" class="stage-btn locked shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-skybrand-100 transition flex items-center gap-1.5">
+          <span id="sIcon-3">🔒</span> Tahap 3: 4 Misi Kuis
+        </button>
+        <button onclick="tryOpenStage(4)" id="stageBtn-4" class="stage-btn locked shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-skybrand-100 transition flex items-center gap-1.5">
+          <span id="sIcon-4">🔒</span> Tahap 4: Mengetik EYD
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================== -->
+  <!-- MAIN CONTENT                                          -->
+  <!-- ===================================================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- BANNER PANDUAN "ARAH LANGKAHMU" -->
+    <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-navy-900 flex items-center justify-center text-xl shrink-0 font-black shadow-sm">🧭</div>
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-wider text-amber-700">Arah Langkahmu Sekarang</span>
+          <p id="guideText" class="text-sm font-bold text-navy-900 mt-0.5">Putar Simulasi Alur Input-Proses-Output di bawah, lalu buka Kartu Visual untuk menyelesaikan Tahap 1!</p>
+        </div>
+      </div>
+      <button onclick="speakText(document.getElementById('guideText').textContent, this)" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-900 font-extrabold text-xs shrink-0 flex items-center gap-1.5 shadow-sm transition">
+        🔊 Bacakan Panduan
+      </button>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- TAHAP 1: PENGENALAN DASAR (Sub-Menu 1A & 1B)          -->
+    <!-- ===================================================== -->
+    <section id="stage-1" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchSub1('1a')" id="subBtn-1a" class="sub-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white border border-slate-200 transition">1A. Simulasi Alur Sistem</button>
+          <button onclick="switchSub1('1b')" id="subBtn-1b" class="sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white border border-slate-200 text-navy-800 transition">1B. Kartu Visual H/S/B</button>
+        </div>
+        <button onclick="completeStage(1)" id="btnDone-1" class="px-4 py-2 rounded-xl bg-toska-600 hover:bg-toska-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+          ✅ Selesai Tahap 1 &amp; Buka Tahap 2
+        </button>
+      </div>
+
+      <!-- SUB 1A: SIMULASI ALUR -->
+      <div id="sub-1a" class="glass-card rounded-3xl p-5 sm:p-8 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">Bagaimana Komputer Bekerja?</h2>
+            <p class="text-slate-600 text-sm mt-1">Klik <strong>Putar Simulasi &amp; Audio</strong> atau klik masing-masing kotak untuk mendengarkan suara.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="playFlowSimulation()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-aksen-500 to-aksen-600 text-white font-bold text-sm shadow-lg flex items-center gap-2">
+              ▶ Putar Simulasi &amp; Audio
+            </button>
+            <button onclick="resetFlowSimulation()" class="px-3.5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-navy-800 font-bold text-sm">↻</button>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-skybrand-50 to-toska-50 border-2 border-dashed border-skybrand-200 rounded-3xl p-5 sm:p-7">
+          <div class="grid grid-cols-1 md:grid-cols-9 gap-4 items-center">
+            <div id="node-0" onclick="selectFlowNode(0)" class="flow-node md:col-span-2 cursor-pointer bg-white rounded-2xl p-4 border-2 border-skybrand-200 text-center">
+              <div class="text-3xl mb-2">⌨️</div>
+              <span class="text-[10px] font-bold uppercase text-skybrand-600">Langkah 1</span>
+              <h3 class="font-extrabold text-navy-900">INPUT</h3>
+              <p class="text-xs text-slate-600 mt-1">Keyboard, Mouse, Mic</p>
+            </div>
+            <div id="arrow-0" class="arrow-flow hidden md:flex justify-center text-skybrand-500 font-black text-2xl">➜</div>
+            <div id="node-1" onclick="selectFlowNode(1)" class="flow-node md:col-span-2 cursor-pointer bg-white rounded-2xl p-4 border-2 border-toska-200 text-center">
+              <div class="text-3xl mb-2">⚙️</div>
+              <span class="text-[10px] font-bold uppercase text-toska-600">Langkah 2</span>
+              <h3 class="font-extrabold text-navy-900">PROSES (CPU)</h3>
+              <p class="text-xs text-slate-600 mt-1">Otak pengolah data</p>
+            </div>
+            <div id="arrow-1" class="arrow-flow hidden md:flex justify-center text-toska-500 font-black text-2xl">➜</div>
+            <div id="node-2" onclick="selectFlowNode(2)" class="flow-node md:col-span-2 cursor-pointer bg-white rounded-2xl p-4 border-2 border-orange-200 text-center">
+              <div class="text-3xl mb-2">🖥️</div>
+              <span class="text-[10px] font-bold uppercase text-aksen-600">Langkah 3</span>
+              <h3 class="font-extrabold text-navy-900">OUTPUT</h3>
+              <p class="text-xs text-slate-600 mt-1">Monitor, Printer, Speaker</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 max-w-3xl mx-auto">
+            <div id="node-3" onclick="selectFlowNode(3)" class="flow-node cursor-pointer bg-white rounded-2xl p-4 border-2 border-indigo-200 flex items-center gap-3">
+              <div class="text-3xl">💾</div>
+              <div>
+                <h3 class="font-extrabold text-navy-900 text-sm">STORAGE (Penyimpanan)</h3>
+                <p class="text-xs text-slate-600">SSD, HDD, dan RAM</p>
+              </div>
+            </div>
+            <div id="node-4" onclick="selectFlowNode(4)" class="flow-node cursor-pointer bg-white rounded-2xl p-4 border-2 border-emerald-200 flex items-center gap-3">
+              <div class="text-3xl">👤</div>
+              <div>
+                <h3 class="font-extrabold text-navy-900 text-sm">BRAINWARE (Manusia)</h3>
+                <p class="text-xs text-slate-600">Pengguna &amp; Pemrogram</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 bg-navy-900 text-white rounded-2xl p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-aksen-500 flex items-center justify-center text-xl shrink-0">🎧</div>
+            <div>
+              <div id="narrationStep" class="text-[11px] font-bold text-aksen-400 uppercase">Siap Memulai</div>
+              <p id="narrationText" class="text-sm mt-0.5">Klik tombol Putar Simulasi atau klik salah satu kotak di atas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 1B: KARTU VISUAL -->
+      <div id="sub-1b" class="hidden glass-card rounded-3xl p-5 sm:p-8 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <h2 class="text-xl font-extrabold text-navy-900">📚 Kartu Visual Hardware, Software &amp; Brainware</h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="filterMateri('all')" id="mat-all" class="mat-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white">Semua</button>
+            <button onclick="filterMateri('hardware')" id="mat-hardware" class="mat-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-skybrand-100 text-skybrand-700">Hardware</button>
+            <button onclick="filterMateri('software')" id="mat-software" class="mat-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-toska-100 text-toska-700">Software</button>
+            <button onclick="filterMateri('brainware')" id="mat-brainware" class="mat-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700">Brainware</button>
+          </div>
+        </div>
+        <div id="materiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAHAP 2: BEDAH 5 PERANGKAT UTAMA (Sub-Menu 2A - 2E)   -->
+    <!-- ===================================================== -->
+    <section id="stage-2" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="selectBedahDevice('cpu')" id="bdev-cpu" class="bdev-btn sub-btn active px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 transition">2A. CPU Tower</button>
+          <button onclick="selectBedahDevice('motherboard')" id="bdev-motherboard" class="bdev-btn sub-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800 transition">2B. Motherboard ⭐</button>
+          <button onclick="selectBedahDevice('monitor')" id="bdev-monitor" class="bdev-btn sub-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800 transition">2C. Monitor</button>
+          <button onclick="selectBedahDevice('keyboard')" id="bdev-keyboard" class="bdev-btn sub-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800 transition">2D. Keyboard</button>
+          <button onclick="selectBedahDevice('mouse')" id="bdev-mouse" class="bdev-btn sub-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800 transition">2E. Mouse</button>
+        </div>
+        <button onclick="completeStage(2)" id="btnDone-2" class="px-4 py-2 rounded-xl bg-toska-600 hover:bg-toska-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+          ✅ Selesai Tahap 2 &amp; Buka Kuis
+        </button>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-md">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-gradient-to-br from-slate-100 via-skybrand-50 to-toska-50 border-2 border-slate-200 rounded-3xl p-4 sm:p-5 shadow-inner">
+            <div id="bedahToolbar" class="flex flex-wrap items-center justify-between gap-2 mb-3"></div>
+            <div id="bedahStage" class="w-full flex items-center justify-center min-h-[340px] sm:min-h-[420px]"></div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-4">
+            <div id="hotspotInfoCard" class="bg-white border-2 border-skybrand-200 rounded-3xl p-5 shadow-md">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span id="hsBadge" class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-aksen-500 text-white font-black text-base shadow">1</span>
+                <button id="hsSpeakBtn" onclick="speakActiveHotspot()" class="px-3 py-1.5 rounded-xl bg-skybrand-50 hover:bg-skybrand-100 text-skybrand-700 font-bold text-xs flex items-center gap-1 transition">
+                  🔊 Dengarkan Suara
+                </button>
+              </div>
+              <div id="hsIcon" class="text-3xl mb-1">🔌</div>
+              <h3 id="hsTitle" class="text-lg font-extrabold text-navy-900">Klik Titik Nomor</h3>
+              <p id="hsDesc" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Klik titik angka oranye pada gambar perangkat atau pilih dari daftar di bawah.
+              </p>
+            </div>
+            <div class="bg-white/90 border border-slate-200 rounded-3xl p-4 shadow-sm">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Daftar Bagian Perangkat:</p>
+              <div id="hotspotList" class="grid grid-cols-1 gap-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAHAP 3: 4 MISI KUIS ASESMEN (Sub-Menu 3A - 3D)       -->
+    <!-- ===================================================== -->
+    <section id="stage-3" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="switchQuizMode('tf')" id="qtab-tf" class="qtab sub-btn active px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 transition">3A. Benar/Salah</button>
+          <button onclick="switchQuizMode('dnd')" id="qtab-dnd" class="qtab sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800 transition">3B. Drag &amp; Drop</button>
+          <button onclick="switchQuizMode('match')" id="qtab-match" class="qtab sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800 transition">3C. Mencocokkan</button>
+          <button onclick="switchQuizMode('short')" id="qtab-short" class="qtab sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800 transition">3D. Isian Singkat</button>
+        </div>
+        <button onclick="completeStage(3)" id="btnDone-3" class="px-4 py-2 rounded-xl bg-toska-600 hover:bg-toska-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+          ✅ Selesai Kuis &amp; Buka Mengetik
+        </button>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-md">
+        <!-- 3A BENAR/SALAH -->
+        <div id="quiz-tf" class="space-y-4">
+          <div class="flex items-center justify-between bg-skybrand-50 p-3.5 rounded-2xl border border-skybrand-100">
+            <span class="font-bold text-navy-900 text-xs sm:text-sm">Pilih <strong>Benar</strong> atau <strong>Salah</strong>! (8 Soal - Diacak)</span>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-skybrand-600">Skor: <span id="tfScore">0</span> / 80</span>
+          </div>
+          <div id="tfList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- 3B DRAG & DROP -->
+        <div id="quiz-dnd" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-toska-50 p-3.5 rounded-2xl border border-toska-100">
+            <span class="font-bold text-navy-900 text-xs sm:text-sm">Seret kartu (atau klik kartu lalu klik kotak kategori) ke kelompok yang benar!</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-toska-600">Benar: <span id="dndScore">0</span> / 10</span>
+              <button onclick="initDragDrop()" class="px-2.5 py-1 rounded-lg bg-white text-xs font-bold border">↻</button>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-3.5 rounded-2xl border-2 border-dashed border-slate-300">
+            <div id="dndPool" class="flex flex-wrap gap-2 min-h-[48px]"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div data-cat="input" class="drop-zone bg-skybrand-50 border-2 border-skybrand-300 rounded-2xl p-3 min-h-[140px]" onclick="placeSelectedInto('input')">
+              <h4 class="font-extrabold text-[11px] uppercase text-skybrand-700 text-center mb-2">⌨️ Input</h4>
+              <div class="zone-items flex flex-col gap-1.5"></div>
+            </div>
+            <div data-cat="process" class="drop-zone bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-3 min-h-[140px]" onclick="placeSelectedInto('process')">
+              <h4 class="font-extrabold text-[11px] uppercase text-indigo-700 text-center mb-2">⚙️ Process/Storage</h4>
+              <div class="zone-items flex flex-col gap-1.5"></div>
+            </div>
+            <div data-cat="output" class="drop-zone bg-aksen-50 border-2 border-orange-300 rounded-2xl p-3 min-h-[140px]" onclick="placeSelectedInto('output')">
+              <h4 class="font-extrabold text-[11px] uppercase text-aksen-700 text-center mb-2">🖥️ Output</h4>
+              <div class="zone-items flex flex-col gap-1.5"></div>
+            </div>
+            <div data-cat="software" class="drop-zone bg-toska-50 border-2 border-toska-300 rounded-2xl p-3 min-h-[140px]" onclick="placeSelectedInto('software')">
+              <h4 class="font-extrabold text-[11px] uppercase text-toska-700 text-center mb-2">💿 Software</h4>
+              <div class="zone-items flex flex-col gap-1.5"></div>
+            </div>
+            <div data-cat="brainware" class="drop-zone bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 min-h-[140px]" onclick="placeSelectedInto('brainware')">
+              <h4 class="font-extrabold text-[11px] uppercase text-emerald-700 text-center mb-2">👤 Brainware</h4>
+              <div class="zone-items flex flex-col gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3C MATCHING -->
+        <div id="quiz-match" class="hidden space-y-4">
+          <div class="flex items-center justify-between bg-indigo-50 p-3.5 rounded-2xl border border-indigo-100">
+            <span class="font-bold text-navy-900 text-xs sm:text-sm">Klik istilah di kiri, lalu klik fungsinya yang tepat di kanan!</span>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-indigo-600">Cocok: <span id="matchScore">0</span> / 6</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2" id="matchLeft"></div>
+            <div class="space-y-2" id="matchRight"></div>
+          </div>
+        </div>
+
+        <!-- 3D ISIAN SINGKAT -->
+        <div id="quiz-short" class="hidden space-y-4">
+          <div class="flex items-center justify-between bg-aksen-50 p-3.5 rounded-2xl border border-orange-100">
+            <span class="font-bold text-navy-900 text-xs sm:text-sm">Ketik jawaban singkat dengan benar! (Diacak)</span>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-aksen-600">Skor: <span id="shortScore">0</span> / 60</span>
+          </div>
+          <div id="shortList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAHAP 4: LATIHAN MENGETIK CEPAT EYD                   -->
+    <!-- ===================================================== -->
+    <section id="stage-4" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setTypingLevel('mudah')" id="lvl-mudah" class="lvl-btn sub-btn active px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200">Level Mudah</button>
+          <button onclick="setTypingLevel('sedang')" id="lvl-sedang" class="lvl-btn sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800">Level Sedang</button>
+          <button onclick="setTypingLevel('tantangan')" id="lvl-tantangan" class="lvl-btn sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-navy-800">Level Tantangan</button>
+        </div>
+        <button onclick="completeStage(4)" id="btnDone-4" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+          🏆 Selesaikan &amp; Kirim Nilai Akhir
+        </button>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-md">
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="bg-skybrand-50 border border-skybrand-200 rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-bold uppercase text-skybrand-600">Waktu</div>
+            <div class="text-2xl font-extrabold text-navy-900"><span id="typeTime">0</span>s</div>
+          </div>
+          <div class="bg-toska-50 border border-toska-200 rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-bold uppercase text-toska-600">Kecepatan</div>
+            <div class="text-2xl font-extrabold text-navy-900"><span id="typeWpm">0</span> <span class="text-xs">WPM</span></div>
+          </div>
+          <div class="bg-aksen-50 border border-orange-200 rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-bold uppercase text-aksen-600">Akurasi</div>
+            <div class="text-2xl font-extrabold text-navy-900"><span id="typeAcc">100</span>%</div>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 mb-4 shadow-inner">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Ketik kalimat EYD berikut:</span>
+            <button onclick="speakText(currentTarget)" class="text-xs font-bold text-skybrand-600 hover:underline">🔊 Dengarkan</button>
+          </div>
+          <div id="targetSentence" class="text-xl sm:text-2xl font-mono font-bold tracking-wide leading-relaxed select-none break-words"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-5">
+          <input id="typingInput" type="text" autocomplete="off" spellcheck="false" placeholder="Mulai mengetik di sini..." class="flex-1 px-4 py-3.5 rounded-2xl border-2 border-skybrand-300 focus:border-skybrand-600 focus:outline-none text-lg font-mono" />
+          <button onclick="nextTypingSentence()" class="px-5 py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold shrink-0">Kalimat Baru ↻</button>
+        </div>
+
+        <div class="bg-slate-100 rounded-2xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-600 uppercase">Panduan Tombol Pintar</span>
+            <span id="shiftHint" class="text-xs font-bold px-3 py-1 rounded-full bg-white text-slate-700 border">Ketik karakter berikutnya</span>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2 items-center">
+            <div id="key-shift-l" class="key-cap px-4 py-2 rounded-xl bg-white border-b-4 border-slate-300 font-bold text-xs">⇧ Shift</div>
+            <div id="key-next" class="px-5 py-2 rounded-xl bg-skybrand-600 border-b-4 border-skybrand-800 font-mono font-extrabold text-base text-white min-w-[60px] text-center">A</div>
+            <div id="key-space" class="key-cap px-10 py-2 rounded-xl bg-white border-b-4 border-slate-300 font-bold text-xs">Spasi</div>
+            <div id="key-shift-r" class="key-cap px-4 py-2 rounded-xl bg-white border-b-4 border-slate-300 font-bold text-xs">⇧ Shift</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 pb-8 text-center text-xs text-slate-500">
+    Laboratorium Visual Informatika SMP • Simpan Otomatis Lokal &amp; Sinkronisasi Google Sheets
+  </footer>
+
+  <!-- ===================================================== -->
+  <!-- JAVASCRIPT UTAMA                                      -->
+  <!-- ===================================================== -->
+  <script>
+    const LS_RECORDS = 'lab_komputer_records_v2';
+    const LS_CURRENT = 'lab_komputer_active_student_v2';
+    const LS_SHEET_URL = 'lab_komputer_sheet_url_v2';
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyymQnHbNRoAMxm78K6_7W-Z7GKxWrfTNPapS8ziHixNygP3WJNM6rCEMvI5xC5JGL0/exec';
+    const LS_FREE_MODE = 'lab_komputer_free_mode_v2';
+    const TEACHER_PIN = '110814';
+
+    // =========================================================================
+    // FORMULA KONVERSI NILAI AKHIR (SKALA 0–100, TERKUNCI MAKSIMAL 100)
+    // Total Poin Maksimal dari seluruh aktivitas:
+    // - Simulasi Alur (10)
+    // - Bedah 5 Perangkat: 6 + 8 + 4 + 4 + 4 = 26 hotspot x 5 = 130
+    // - Kuis (TF 80 + DnD 100 + Match 60 + Short 60) = 300
+    // - Latihan Mengetik (6 kalimat x 20) = 120
+    // - Bonus Selesai 4 Tahap (4 x 20) = 80
+    // Total Maksimal Teoretis = 640 poin (standar tuntas sangat baik di ~520)
+    // =========================================================================
+    const MAX_RAW_SCORE = 520;
+
+    function hitungNilaiAkhir(skorMentah) {
+      if (!skorMentah || skorMentah <= 0) return 0;
+      const nilai = Math.round((skorMentah / MAX_RAW_SCORE) * 100);
+      return Math.min(100, nilai); // Pastikan tidak pernah lebih dari 100
+    }
+
+    let currentStudent = null;
+    let totalScore = 0;
+    let stageDone = { 1: false, 2: false, 3: false, 4: false };
+    let scoredEvents = new Set();
+    let freeMode = localStorage.getItem(LS_FREE_MODE) === 'true';
+    let currentStage = 1;
+
+    // ---------- TOAST & SPEECH ----------
+    function showToast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-xl text-white font-semibold text-sm flex items-center gap-2 ' +
+        (type === 'success' ? 'bg-toska-600' : type === 'error' ? 'bg-red-600' : 'bg-navy-900');
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    let activeSpeakBtn = null;
+    function speakText(text, btnEl = null, onEndCb = null) {
+      if (!('speechSynthesis' in window)) {
+        if (onEndCb) onEndCb();
+        return;
+      }
+      stopSpeaking();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.rate = 0.92;
+      const idVoice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().includes('id'));
+      if (idVoice) utter.voice = idVoice;
+      document.getElementById('stopAudioBtn').classList.remove('hidden');
+      document.getElementById('stopAudioBtn').classList.add('flex');
+      if (btnEl) { activeSpeakBtn = btnEl; btnEl.classList.add('pulse-speaking'); }
+      utter.onend = () => { stopSpeaking(); if (onEndCb) onEndCb(); };
+      utter.onerror = () => { stopSpeaking(); if (onEndCb) onEndCb(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('stopAudioBtn').classList.add('hidden');
+      document.getElementById('stopAudioBtn').classList.remove('flex');
+      if (activeSpeakBtn) { activeSpeakBtn.classList.remove('pulse-speaking'); activeSpeakBtn = null; }
+    }
+
+    // ---------- LOGIN & GURU ----------
+    function switchLoginTab(tab) {
+      const isSiswa = tab === 'siswa';
+      document.getElementById('formLoginSiswa').classList.toggle('hidden', !isSiswa);
+      document.getElementById('formLoginGuru').classList.toggle('hidden', isSiswa);
+      document.getElementById('loginTabSiswa').className = isSiswa
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-extrabold bg-white text-skybrand-700 shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-extrabold text-slate-500 hover:text-navy-900';
+      document.getElementById('loginTabGuru').className = !isSiswa
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-extrabold bg-white text-navy-900 shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-extrabold text-slate-500 hover:text-navy-900';
+    }
+
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const nama = document.getElementById('inpNama').value.trim();
+      const kelas = document.getElementById('inpKelas').value;
+      const absen = document.getElementById('inpAbsen').value.trim();
+      if (!nama || !absen) return;
+
+      currentStudent = { id: `${kelas}_${absen}_${nama.toLowerCase().replace(/\s+/g, '')}`, nama, kelas, absen };
+      localStorage.setItem(LS_CURRENT, JSON.stringify(currentStudent));
+      loadStudentProgress();
+      document.getElementById('loginScreen').classList.add('hidden');
+      showToast(`Selamat datang, ${nama}!`, 'success');
+      tryOpenStage(1);
+    }
+
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('inpPinGuru').value.trim();
+      if (pin === TEACHER_PIN) {
+        document.getElementById('inpPinGuru').value = '';
+        document.getElementById('loginScreen').classList.add('hidden');
+        openTeacherModal();
+      } else {
+        showToast('PIN Guru salah! Akses ditolak.', 'error');
+      }
+    }
+
+    function openTeacherModalQuick() {
+      const pin = prompt('Masukkan PIN Guru:');
+      if (pin === TEACHER_PIN) {
+        openTeacherModal();
+      } else if (pin !== null) {
+        showToast('PIN Guru salah! Akses ditolak.', 'error');
+      }
+    }
+
+    function openTeacherModal() {
+      document.getElementById('toggleFreeMode').checked = freeMode;
+      document.getElementById('inpSheetUrl').value = localStorage.getItem(LS_SHEET_URL) || DEFAULT_SHEET_URL;
+      renderTeacherTable();
+      document.getElementById('teacherModal').classList.remove('hidden');
+    }
+
+    function closeTeacherModal() {
+      document.getElementById('teacherModal').classList.add('hidden');
+      if (!currentStudent) {
+        document.getElementById('loginScreen').classList.remove('hidden');
+      }
+    }
+
+    function toggleFreeMode() {
+      freeMode = document.getElementById('toggleFreeMode').checked;
+      localStorage.setItem(LS_FREE_MODE, freeMode);
+      updateStageLocksUI();
+      showToast(freeMode ? 'Mode Bebas AKTIF: Semua tahap terbuka!' : 'Mode Bebas NONAKTIF: Penguncian berurutan aktif.', 'info');
+    }
+
+    function toggleScriptGuide() {
+      document.getElementById('scriptGuideBox').classList.toggle('hidden');
+    }
+
+    function copyAppsScript() {
+      const text = document.getElementById('appsScriptCode').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Kode Google Apps Script berhasil disalin!', 'success');
+    }
+
+    function saveSheetUrl() {
+      const url = document.getElementById('inpSheetUrl').value.trim();
+      localStorage.setItem(LS_SHEET_URL, url);
+      showToast(url ? 'URL Google Sheets tersimpan!' : 'URL Google Sheets dikosongkan.', 'success');
+    }
+
+    function logoutAccount() {
+      stopSpeaking();
+      localStorage.removeItem(LS_CURRENT);
+      currentStudent = null;
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    // ---------- PROGRESS & GOOGLE SHEETS SYNC ----------
+    function getRecords() {
+      try { return JSON.parse(localStorage.getItem(LS_RECORDS) || '[]'); } catch { return []; }
+    }
+
+    function loadStudentProgress() {
+      if (!currentStudent) return;
+      const rec = getRecords().find(r => r.id === currentStudent.id);
+      if (rec) {
+        totalScore = rec.skor || 0;
+        stageDone = rec.stageDone || { 1: false, 2: false, 3: false, 4: false };
+        scoredEvents = new Set(rec.events || []);
+      } else {
+        totalScore = 0;
+        stageDone = { 1: false, 2: false, 3: false, 4: false };
+        scoredEvents = new Set();
+      }
+      document.getElementById('hdrStudentInfo').textContent = `${currentStudent.nama} (${currentStudent.kelas} - #${currentStudent.absen})`;
+      updateScoreAndProgressUI();
+      updateStageLocksUI();
+    }
+
+    function saveStudentProgress(syncNow = false) {
+      if (!currentStudent) return;
+      const pct = Math.round(([1,2,3,4].filter(k => stageDone[k]).length / 4) * 100);
+      const nilaiAkhir = hitungNilaiAkhir(totalScore);
+      const records = getRecords();
+      const idx = records.findIndex(r => r.id === currentStudent.id);
+      const payload = {
+        id: currentStudent.id,
+        nama: currentStudent.nama,
+        kelas: currentStudent.kelas,
+        absen: currentStudent.absen,
+        progres: pct,
+        skor: totalScore,
+        nilaiAkhir: nilaiAkhir,
+        t1: stageDone[1], t2: stageDone[2], t3: stageDone[3], t4: stageDone[4],
+        stageDone,
+        events: Array.from(scoredEvents),
+        synced: idx >= 0 ? records[idx].synced : false,
+        updated: new Date().toLocaleString('id-ID')
+      };
+      if (idx >= 0) records[idx] = payload; else records.push(payload);
+      localStorage.setItem(LS_RECORDS, JSON.stringify(records));
+      if (syncNow) syncToGoogleSheets(payload);
+    }
+
+    function syncToGoogleSheets(payload) {
+      const url = localStorage.getItem(LS_SHEET_URL) || DEFAULT_SHEET_URL;
+      const badge = document.getElementById('syncStatusBadge');
+      if (!url) {
+        badge.innerHTML = '💾 Tersimpan Lokal';
+        return;
+      }
+      badge.innerHTML = '⏳ Mengirim...';
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        badge.innerHTML = '☁️ Terkirim ke Google Sheets';
+        const records = getRecords();
+        const r = records.find(x => x.id === payload.id);
+        if (r) { r.synced = true; localStorage.setItem(LS_RECORDS, JSON.stringify(records)); }
+      }).catch(() => {
+        badge.innerHTML = '💾 Tersimpan Lokal (Offline)';
+      });
+    }
+
+    function addScore(points, eventId, msg) {
+      if (eventId && scoredEvents.has(eventId)) return;
+      if (eventId) scoredEvents.add(eventId);
+      totalScore += points;
+      updateScoreAndProgressUI();
+      saveStudentProgress(false);
+      if (msg) showToast(msg, 'success');
+    }
+
+    function updateScoreAndProgressUI() {
+      // Tampilkan nilai skala 0–100 di header siswa agar tidak melebihi 100
+      document.getElementById('totalScore').textContent = hitungNilaiAkhir(totalScore);
+      const doneCount = [1,2,3,4].filter(k => stageDone[k]).length;
+      const pct = Math.round((doneCount / 4) * 100);
+      document.getElementById('progressPct').textContent = pct;
+      document.getElementById('topProgressBar').style.width = pct + '%';
+    }
+
+    function renderTeacherTable() {
+      const body = document.getElementById('teacherTableBody');
+      const records = getRecords();
+      if (!records.length) {
+        body.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">Belum ada data siswa yang mengerjakan.</td></tr>`;
+        return;
+      }
+      body.innerHTML = records.map((r, i) => {
+        const nilaiAkhir = hitungNilaiAkhir(r.skor);
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3">${i + 1}</td>
+          <td class="p-3 font-bold text-navy-900">${r.nama}</td>
+          <td class="p-3">${r.kelas}</td>
+          <td class="p-3">${r.absen}</td>
+          <td class="p-3 text-center font-bold text-skybrand-600">${r.progres}%</td>
+          <td class="p-3 text-center">
+            <span class="px-2.5 py-1 rounded-xl font-black text-sm ${nilaiAkhir >= 70 ? 'bg-toska-100 text-toska-700' : 'bg-amber-100 text-amber-800'}">${nilaiAkhir}</span>
+          </td>
+          <td class="p-3 text-center text-slate-500 font-semibold">${r.skor}</td>
+          <td class="p-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.synced ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+              ${r.synced ? 'Terkirim G-Sheet' : 'Lokal'}
+            </span>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const records = getRecords();
+      if (!records.length) { showToast('Belum ada data untuk diekspor.', 'error'); return; }
+      let csv = 'No,Nama Siswa,Kelas,Absen,Progres (%),Nilai Akhir (0-100),Skor Mentah,Tahap 1,Tahap 2,Tahap 3,Tahap 4,Waktu Update\n';
+      records.forEach((r, i) => {
+        const nilaiAkhir = hitungNilaiAkhir(r.skor);
+        csv += `${i+1},"${r.nama}",${r.kelas},${r.absen},${r.progres},${nilaiAkhir},${r.skor},${r.t1?'Selesai':'Belum'},${r.t2?'Selesai':'Belum'},${r.t3?'Selesai':'Belum'},${r.t4?'Selesai':'Belum'},"${r.updated}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Rekap_Nilai_Informatika_Kelas7.csv';
+      link.click();
+      showToast('File CSV berhasil diunduh!', 'success');
+    }
+
+    function clearAllRecords() {
+      localStorage.removeItem(LS_RECORDS);
+      renderTeacherTable();
+      showToast('Data lokal dibersihkan.', 'info');
+    }
+
+    // ---------- SEQUENTIAL UNLOCK & GUIDE ----------
+    const guideMessages = {
+      1: 'Tahap 1: Putar Simulasi Alur Input-Proses-Output di Sub-menu 1A, lalu lihat Kartu Visual di 1B. Setelah paham, klik "Selesai Tahap 1"!',
+      2: 'Tahap 2: Bedah 5 Perangkat Utama! Pastikan kamu mencoba 2B. Motherboard Detail (8 titik hotspot bernomor) lalu klik "Selesai Tahap 2".',
+      3: 'Tahap 3: Kerjakan ke-4 misi kuis (Benar/Salah, Drag & Drop, Mencocokkan, Isian Singkat). Nilai minimal 70 untuk lanjut ke Tahap 4!',
+      4: 'Tahap 4: Latihan Mengetik Cepat sesuai EYD! Perhatikan huruf besar, tanda baca, dan panduan tombol Shift. Klik Selesai untuk kirim nilai.'
+    };
+
+    function isStageUnlocked(n) {
+      if (freeMode || n === 1) return true;
+      return Boolean(stageDone[n - 1]);
+    }
+
+    function updateStageLocksUI() {
+      [1,2,3,4].forEach(n => {
+        const btn = document.getElementById('stageBtn-' + n);
+        const icon = document.getElementById('sIcon-' + n);
+        const unlocked = isStageUnlocked(n);
+        btn.classList.toggle('locked', !unlocked);
+        if (stageDone[n]) icon.textContent = '✅';
+        else if (!unlocked) icon.textContent = '🔒';
+        else icon.textContent = ['1️⃣','2️⃣','3️⃣','4️⃣'][n-1];
+      });
+    }
+
+    function tryOpenStage(n) {
+      if (!isStageUnlocked(n)) {
+        showToast(`Tahap ${n} masih terkunci! Selesaikan Tahap ${n-1} terlebih dahulu.`, 'error');
+        return;
+      }
+      stopSpeaking();
+      currentStage = n;
+      [1,2,3,4].forEach(i => {
+        document.getElementById('stage-' + i).classList.toggle('hidden', i !== n);
+        document.getElementById('stageBtn-' + i).classList.toggle('active', i === n);
+      });
+      document.getElementById('guideText').textContent = guideMessages[n];
+      if (n === 2) selectBedahDevice(currentBedahDevice);
+      if (n === 4) document.getElementById('typingInput').focus();
+    }
+
+    function completeStage(n) {
+      // --- PENGAMAN TAHAP 1 (DASAR) ---
+      if (n === 1 && !freeMode) {
+        if (!scoredEvents.has('sim_flow')) {
+          showToast('⚠️ Putar dan tonton Simulasi Alur di 1A sampai selesai terlebih dahulu!', 'error');
+          speakText('Silakan putar simulasi alur sistem sampai selesai terlebih dahulu sebelum lanjut ke tahap dua.');
+          return;
+        }
+      }
+
+      // --- PENGAMAN TAHAP 2 (BEDAH 5 PERANGKAT) ---
+      if (n === 2 && !freeMode) {
+        const hsClicked = Array.from(scoredEvents).filter(e => e.startsWith('hs_')).length;
+        if (hsClicked < 5) {
+          showToast(`⚠️ Klik minimal 5 bagian perangkat terlebih dahulu! (Saat ini: ${hsClicked}/5)`, 'error');
+          speakText('Silakan klik dan pelajari minimal lima bagian perangkat terlebih dahulu sebelum membuka kuis.');
+          return;
+        }
+      }
+
+      // --- PENGAMAN KHUSUS TAHAP 3 (KUIS) ---
+      if (n === 3 && !freeMode) {
+        const tfDone = document.querySelectorAll('#tfList [data-done="1"]').length;
+        const dndDone = dndCorrectCount;
+        const matchDone = matchCount;
+        const shortDone = shortQuestions.filter((_, i) => {
+          const fb = document.getElementById('sh-fb-' + i);
+          return fb && !fb.classList.contains('hidden');
+        }).length;
+
+        // 1. Cek apakah semua misi sudah dikerjakan
+        if (tfDone < tfQuestions.length || dndDone < dndItems.length || matchDone < matchPairs.length || shortDone < shortQuestions.length) {
+          showToast('⚠️ Selesaikan seluruh 4 misi kuis (3A, 3B, 3C, dan 3D) terlebih dahulu!', 'error');
+          speakText('Maaf, kamu belum menyelesaikan semua misi kuis. Selesaikan dulu semua soal dari 3A sampai 3D.');
+          return;
+        }
+
+        // 2. Hitung Nilai Kuis (Skala 0 - 100)
+        // Skor maksimal kuis: TF (80) + DnD (100) + Match (60) + Short (60) = 300 poin
+        const totalQuizPts = tfPoints + (dndCorrectCount * 10) + (matchCount * 10) + shortPoints;
+        const nilaiKuis = Math.min(100, Math.round((totalQuizPts / 300) * 100));
+
+        if (nilaiKuis < 70) {
+          showToast(`⚠️ Nilaimu ${nilaiKuis}/100. Minimal harus 70 untuk lanjut ke Tahap 4!`, 'error');
+          speakText(`Nilai kuismu saat ini ${nilaiKuis}. Kamu harus mencapai minimal nilai 70 untuk lanjut ke Tahap 4.`);
+          return;
+        }
+      }
+
+      // --- PENGAMAN TAHAP 4 (MENGETIK) ---
+      if (n === 4 && !freeMode) {
+        const typedInput = document.getElementById('typingInput');
+        if (!typedInput.disabled && typedInput.value !== currentTarget) {
+          showToast('⚠️ Selesaikan dulu kalimat latihan mengetik sebelum mengirim nilai akhir!', 'error');
+          speakText('Selesaikan dulu latihan mengetiknya sebelum mengirim nilai akhir.');
+          return;
+        }
+      }
+
+      stageDone[n] = true;
+      addScore(20, `complete_stage_${n}`, `🎉 Tahap ${n} selesai! (+20 poin bonus)`);
+      saveStudentProgress(true);
+      updateStageLocksUI();
+      if (n < 4) {
+        tryOpenStage(n + 1);
+      } else {
+        const nilaiAkhir = hitungNilaiAkhir(totalScore);
+        showToast(`🏆 Hebat! Semua tahap selesai! Nilai Akhir: ${nilaiAkhir}/100`, 'success');
+        speakText(`Selamat! Kamu telah menyelesaikan seluruh tahap dengan nilai akhir ${nilaiAkhir}.`);
+      }
+    }
+
+    // ---------- TAHAP 1: SUB-MENU & SIMULASI ----------
+    function switchSub1(sub) {
+      document.getElementById('sub-1a').classList.toggle('hidden', sub !== '1a');
+      document.getElementById('sub-1b').classList.toggle('hidden', sub !== '1b');
+      document.getElementById('subBtn-1a').classList.toggle('active', sub === '1a');
+      document.getElementById('subBtn-1b').classList.toggle('active', sub === '1b');
+    }
+
+    const flowSteps = [
+      { title: 'Langkah 1: INPUT', text: 'Perangkat Input seperti Keyboard dan Mouse memasukkan perintah atau huruf ke dalam komputer.' },
+      { title: 'Langkah 2: PROSES (CPU)', text: 'CPU sebagai otak komputer menghitung, memproses, dan mengolah semua data yang masuk.' },
+      { title: 'Langkah 3: OUTPUT', text: 'Perangkat Output seperti Monitor dan Speaker menampilkan hasil kerja komputer kepada kita.' },
+      { title: 'Pendukung: STORAGE', text: 'Storage seperti SSD dan Harddisk menyimpan semua file tugas dan foto kita agar tidak hilang.' },
+      { title: 'Pengendali: BRAINWARE', text: 'Brainware adalah kita manusia yang menggunakan, mengatur, dan memprogram komputer.' }
+    ];
+    let simTimer = null;
+    function selectFlowNode(idx) {
+      document.querySelectorAll('.flow-node').forEach((n, i) => n.classList.toggle('highlight', i === idx));
+      document.getElementById('narrationStep').textContent = flowSteps[idx].title;
+      document.getElementById('narrationText').textContent = flowSteps[idx].text;
+      speakText(flowSteps[idx].text);
+    }
+    function playFlowSimulation() {
+      resetFlowSimulation();
+      let i = 0;
+      function next() {
+        if (i >= flowSteps.length) { addScore(10, 'sim_flow', 'Simulasi selesai ditonton! (+10 poin)'); return; }
+        selectFlowNode(i);
+        i++;
+        simTimer = setTimeout(next, 4200);
+      }
+      next();
+    }
+    function resetFlowSimulation() {
+      clearTimeout(simTimer);
+      stopSpeaking();
+      document.querySelectorAll('.flow-node').forEach(n => n.classList.remove('highlight'));
+      document.getElementById('narrationStep').textContent = 'Siap Memulai';
+      document.getElementById('narrationText').textContent = 'Klik tombol Putar Simulasi atau klik salah satu kotak di atas.';
+    }
+
+    // ---------- MATERI KARTU VISUAL ----------
+    const materiData = [
+      { cat: 'hardware', tag: 'Input', title: 'Keyboard', desc: 'Alat untuk mengetik huruf, angka, dan simbol.', icon: '⌨️' },
+      { cat: 'hardware', tag: 'Input', title: 'Mouse', desc: 'Menggerakkan kursor, memilih, dan menyeret ikon.', icon: '🖱️' },
+      { cat: 'hardware', tag: 'Output', title: 'Monitor', desc: 'Menampilkan gambar, teks, dan video di layar.', icon: '🖥️' },
+      { cat: 'hardware', tag: 'Process', title: 'CPU / Prosesor', desc: 'Otak komputer yang mengolah semua perintah.', icon: '⚙️' },
+      { cat: 'hardware', tag: 'Memory', title: 'RAM', desc: 'Memori sementara saat aplikasi sedang dibuka.', icon: '🧩' },
+      { cat: 'hardware', tag: 'Storage', title: 'SSD / HDD', desc: 'Menyimpan file tugas dan foto secara permanen.', icon: '💾' },
+      { cat: 'software', tag: 'System', title: 'Sistem Operasi (OS)', desc: 'Contoh: Windows, Linux, Android.', icon: '🪟' },
+      { cat: 'software', tag: 'Aplikasi', title: 'Pengolah Kata', desc: 'Contoh: Microsoft Word, Google Docs.', icon: '📄' },
+      { cat: 'software', tag: 'Utility', title: 'Antivirus', desc: 'Melindungi komputer dari virus berbahaya.', icon: '🛡️' },
+      { cat: 'brainware', tag: 'Manusia', title: 'Pengguna (User)', desc: 'Siswa, guru, atau kasir yang memakai komputer.', icon: '🧑‍🎓' },
+      { cat: 'brainware', tag: 'Manusia', title: 'Programmer', desc: 'Orang yang menulis kode untuk membuat aplikasi.', icon: '👨‍💻' },
+      { cat: 'brainware', tag: 'Manusia', title: 'Teknisi', desc: 'Orang yang merakit dan memperbaiki komputer.', icon: '🧑‍🔧' }
+    ];
+    function filterMateri(cat) {
+      const items = cat === 'all' ? materiData : materiData.filter(m => m.cat === cat);
+      document.getElementById('materiGrid').innerHTML = items.map(m => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-3xl">${m.icon}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-skybrand-100 text-skybrand-700 uppercase">${m.tag}</span>
+            </div>
+            <h3 class="font-extrabold text-navy-900">${m.title}</h3>
+            <p class="text-xs text-slate-600 mt-1">${m.desc}</p>
+          </div>
+          <button onclick="speakText('${m.title}. ${m.desc}', this)" class="mt-3 w-full py-2 rounded-xl bg-skybrand-50 hover:bg-skybrand-100 text-skybrand-700 font-bold text-xs">🔊 Dengarkan</button>
+        </div>
+      `).join('');
+    }
+
+    // ---------- TAHAP 2: BEDAH 5 PERANGKAT + MOTHERBOARD DETAIL ----------
+    let currentBedahDevice = 'cpu';
+    let cpuCaseOpen = false;
+    let mouseFlipBottom = false;
+    let activeHotspotData = null;
+    let activeMbPart = 1;
+
+    const bedahHotspots = {
+      cpu: [
+        { num: 1, icon: '⏻', title: 'Tombol Power', desc: 'Tombol untuk menyalakan dan mematikan komputer.' },
+        { num: 2, icon: '🔌', title: 'Port USB Depan', desc: 'Lubang colokan untuk flashdisk, mouse, atau keyboard.' },
+        { num: 3, icon: '🎧', title: 'Port Audio', desc: 'Lubang colokan headset dan mikrofon.' },
+        { num: 4, icon: '🟩', title: 'Motherboard', desc: 'Papan induk tempat semua komponen CPU dipasang.' },
+        { num: 5, icon: '🌀', title: 'Kipas Pendingin CPU', desc: 'Mendinginkan prosesor agar tidak kepanasan.' },
+        { num: 6, icon: '⚡', title: 'Power Supply (PSU)', desc: 'Sumber listrik untuk semua komponen di dalam casing.' }
+      ],
+      motherboard: [
+        { num: 1, icon: '🧠', title: 'Socket CPU (Prosesor)', desc: 'Tempat memasang otak utama komputer (CPU/Prosesor). Bentuknya persegi dengan banyak pin kecil.' },
+        { num: 2, icon: '📏', title: 'Slot RAM (DIMM)', desc: 'Slot panjang vertikal tempat memasang kepingan RAM sebagai memori kerja sementara.' },
+        { num: 3, icon: '🎮', title: 'Slot PCIe x16 (VGA/GPU)', desc: 'Slot mendatar panjang untuk memasang kartu grafis (VGA) agar tampilan game dan video lebih halus.' },
+        { num: 4, icon: '🔗', title: 'Port SATA', desc: 'Colokan kecil untuk kabel yang menghubungkan motherboard ke penyimpanan SSD atau Harddisk.' },
+        { num: 5, icon: '🚦', title: 'Chipset (Heatsink)', desc: 'Pendingin logam yang melindungi chip pengatur lalu lintas data antar komponen di motherboard.' },
+        { num: 6, icon: '🔋', title: 'Baterai CMOS', desc: 'Baterai bulat kecil mirip baterai jam untuk menjaga waktu, tanggal, dan pengaturan BIOS tetap tersimpan saat listrik mati.' },
+        { num: 7, icon: '⚡', title: 'Konektor Daya ATX 24-Pin', desc: 'Lubang daya utama tempat mencolokkan kabel listrik besar dari Power Supply (PSU).' },
+        { num: 8, icon: '🔌', title: 'Panel I/O Belakang (Rear I/O)', desc: 'Kumpulan colokan di belakang casing seperti USB, HDMI, Audio, dan kabel internet LAN.' }
+      ],
+      monitor: [
+        { num: 1, icon: '🖥️', title: 'Layar Widescreen LED', desc: 'Menampilkan teks, gambar, dan video.' },
+        { num: 2, icon: '⬛', title: 'Bezel (Bingkai)', desc: 'Pelindung pinggir layar monitor.' },
+        { num: 3, icon: '🔘', title: 'Tombol Daya & Menu', desc: 'Untuk menyalakan layar dan mengatur kecerahan.' },
+        { num: 4, icon: '🦶', title: 'Kaki Penyangga (Stand)', desc: 'Dudukan agar monitor berdiri kokoh.' }
+      ],
+      keyboard: [
+        { num: 1, icon: '⚡', title: 'Tombol Fungsi (F1–F12)', desc: 'Pintasan perintah cepat di baris paling atas.' },
+        { num: 2, icon: '🔤', title: 'Tombol Huruf & Angka', desc: 'Bagian utama QWERTY untuk mengetik teks.' },
+        { num: 3, icon: '🧭', title: 'Tombol Panah / Navigasi', desc: 'Menggerakkan kursor ke atas, bawah, kiri, kanan.' },
+        { num: 4, icon: '🔢', title: 'Numeric Keypad', desc: 'Tombol angka cepat seperti kalkulator di sisi kanan.' }
+      ],
+      mouse: [
+        { num: 1, icon: '👆', title: 'Tombol Klik Kiri', desc: 'Pilih ikon (1x) atau buka aplikasi (2x cepat).' },
+        { num: 2, icon: '📋', title: 'Tombol Klik Kanan', desc: 'Membuka menu opsi cepat (Copy, Paste, Rename).' },
+        { num: 3, icon: '🛞', title: 'Scroll Wheel', desc: 'Roda tengah untuk menggulir layar ke atas/bawah.' },
+        { num: 4, icon: '🔴', title: 'Sensor Optik (Bawah)', desc: 'Lampu merah yang membaca pergerakan tangan di meja.' }
+      ]
+    };
+
+    function selectBedahDevice(dev) {
+      currentBedahDevice = dev;
+      document.querySelectorAll('.bdev-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('bdev-' + dev).classList.add('active');
+      renderBedahToolbar();
+      renderBedahSVG();
+      renderHotspotList();
+      showHotspot(bedahHotspots[dev][0], false);
+    }
+
+    function renderBedahToolbar() {
+      const tb = document.getElementById('bedahToolbar');
+      if (currentBedahDevice === 'cpu') {
+        tb.innerHTML = `<span class="text-xs font-extrabold uppercase text-navy-800">CPU Tower 3D</span>
+          <button onclick="cpuCaseOpen=!cpuCaseOpen;renderBedahToolbar();renderBedahSVG();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-skybrand-600 text-white shadow">${cpuCaseOpen ? '🔒 Tutup Casing' : '🔓 Buka Casing'}</button>`;
+      } else if (currentBedahDevice === 'motherboard') {
+        tb.innerHTML = `<span class="text-xs font-extrabold uppercase text-emerald-800">Motherboard (Papan Induk) Semi-Realistis</span><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Klik 8 Titik Hotspot (1–8)</span>`;
+      } else if (currentBedahDevice === 'mouse') {
+        tb.innerHTML = `<span class="text-xs font-extrabold uppercase text-navy-800">Mouse Ergonomis</span>
+          <button onclick="mouseFlipBottom=!mouseFlipBottom;renderBedahToolbar();renderBedahSVG();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-toska-600 text-white shadow">${mouseFlipBottom ? '↩ Bagian Atas' : '🔄 Bagian Bawah / Sensor'}</button>`;
+      } else {
+        tb.innerHTML = `<span class="text-xs font-extrabold uppercase text-navy-800">${currentBedahDevice.toUpperCase()}</span><span class="text-xs text-slate-500">Klik angka pada gambar</span>`;
+      }
+    }
+
+    function hsSvgDot(num, cx, cy, dev) {
+      return `<g class="hotspot-dot cursor-pointer" onclick="triggerHotspot('${dev}', ${num})">
+        <circle cx="${cx}" cy="${cy}" r="14" fill="#F97316" stroke="#FFFFFF" stroke-width="3"/>
+        <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#FFFFFF" font-family="Inter,sans-serif" font-weight="900" font-size="12">${num}</text>
+      </g>`;
+    }
+
+    function renderBedahSVG() {
+      const stage = document.getElementById('bedahStage');
+      if (currentBedahDevice === 'motherboard') {
+        const g = (n) => activeMbPart === n ? 'mb-part mb-part-glow' : 'mb-part';
+        stage.innerHTML = `
+          <svg viewBox="0 0 600 420" class="w-full max-w-[600px] h-auto drop-shadow-2xl">
+            <defs>
+              <linearGradient id="pcbBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#064E3B"/><stop offset="55%" stop-color="#065F46"/><stop offset="100%" stop-color="#022C22"/>
+              </linearGradient>
+              <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#64748B"/>
+              </linearGradient>
+            </defs>
+            <rect x="20" y="16" width="560" height="388" rx="18" fill="url(#pcbBg)" stroke="#10B981" stroke-width="3"/>
+            <g stroke="#34D399" stroke-opacity="0.35" stroke-width="1.6" fill="none">
+              <path d="M90 120 H185 V150 H280"/>
+              <path d="M90 140 H165 V210 H360"/>
+              <path d="M360 110 H430 V240 H500"/>
+              <path d="M240 245 V310 H410"/>
+              <path d="M120 270 H260 V340 H460"/>
+            </g>
+            <circle cx="40" cy="36" r="7" fill="#94A3B8" stroke="#0F172A" stroke-width="2"/>
+            <circle cx="560" cy="36" r="7" fill="#94A3B8" stroke="#0F172A" stroke-width="2"/>
+            <circle cx="40" cy="384" r="7" fill="#94A3B8" stroke="#0F172A" stroke-width="2"/>
+            <circle cx="560" cy="384" r="7" fill="#94A3B8" stroke="#0F172A" stroke-width="2"/>
+            <g class="${g(8)} cursor-pointer" onclick="triggerHotspot('motherboard',8)">
+              <rect x="28" y="60" width="46" height="190" rx="6" fill="#334155" stroke="#94A3B8" stroke-width="2"/>
+              <rect x="36" y="75" width="30" height="24" rx="3" fill="#0EA5E9"/>
+              <rect x="36" y="110" width="30" height="22" rx="3" fill="#F59E0B"/>
+              <rect x="36" y="142" width="30" height="32" rx="3" fill="#0F172A" stroke="#CBD5E1"/>
+              <circle cx="51" cy="196" r="7" fill="#10B981"/><circle cx="51" cy="218" r="7" fill="#F43F5E"/>
+            </g>
+            <g class="${g(1)} cursor-pointer" onclick="triggerHotspot('motherboard',1)">
+              <rect x="175" y="70" width="145" height="140" rx="10" fill="url(#metalGrad)" stroke="#334155" stroke-width="3"/>
+              <rect x="195" y="90" width="105" height="100" rx="6" fill="#1E293B" stroke="#FBBF24" stroke-width="2"/>
+              <text x="247" y="138" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="900">CPU</text>
+              <text x="247" y="155" text-anchor="middle" fill="#94A3B8" font-size="9" font-weight="700">SOCKET</text>
+            </g>
+            <g class="${g(2)} cursor-pointer" onclick="triggerHotspot('motherboard',2)">
+              <rect x="360" y="64" width="18" height="158" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+              <rect x="386" y="64" width="18" height="158" rx="3" fill="#0F172A" stroke="#FBBF24" stroke-width="2"/>
+              <rect x="412" y="64" width="18" height="158" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+              <rect x="438" y="64" width="18" height="158" rx="3" fill="#0F172A" stroke="#FBBF24" stroke-width="2"/>
+            </g>
+            <g class="${g(7)} cursor-pointer" onclick="triggerHotspot('motherboard',7)">
+              <rect x="515" y="95" width="38" height="125" rx="5" fill="#F8FAFC" stroke="#475569" stroke-width="2.5"/>
+              ${[0,1,2,3,4,5,6,7].map(i => `<rect x="522" y="${104+i*13}" width="10" height="8" rx="1" fill="#0F172A"/><rect x="536" y="${104+i*13}" width="10" height="8" rx="1" fill="#0F172A"/>`).join('')}
+            </g>
+            <g class="${g(3)} cursor-pointer" onclick="triggerHotspot('motherboard',3)">
+              <rect x="118" y="258" width="235" height="22" rx="4" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5"/>
+              <rect x="130" y="266" width="190" height="6" rx="1" fill="#FBBF24"/>
+              <text x="235" y="295" text-anchor="middle" fill="#A7F3D0" font-size="10" font-weight="800">PCIe x16 (VGA / GPU)</text>
+            </g>
+            <g class="${g(6)} cursor-pointer" onclick="triggerHotspot('motherboard',6)">
+              <circle cx="190" cy="336" r="26" fill="url(#metalGrad)" stroke="#334155" stroke-width="2.5"/>
+              <text x="190" y="340" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="900">CMOS</text>
+            </g>
+            <g class="${g(5)} cursor-pointer" onclick="triggerHotspot('motherboard',5)">
+              <rect x="380" y="275" width="95" height="85" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5"/>
+              <line x1="390" y1="295" x2="465" y2="295" stroke="#64748B" stroke-width="4"/>
+              <line x1="390" y1="312" x2="465" y2="312" stroke="#64748B" stroke-width="4"/>
+              <line x1="390" y1="329" x2="465" y2="329" stroke="#64748B" stroke-width="4"/>
+              <text x="427" y="352" text-anchor="middle" fill="#38BDF8" font-size="9" font-weight="800">CHIPSET</text>
+            </g>
+            <g class="${g(4)} cursor-pointer" onclick="triggerHotspot('motherboard',4)">
+              <rect x="502" y="280" width="52" height="24" rx="3" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+              <rect x="502" y="312" width="52" height="24" rx="3" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+              <rect x="502" y="344" width="52" height="24" rx="3" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+              <text x="528" y="272" text-anchor="middle" fill="#A7F3D0" font-size="10" font-weight="800">SATA</text>
+            </g>
+            ${hsSvgDot(1, 247, 74, 'motherboard')}
+            ${hsSvgDot(2, 408, 56, 'motherboard')}
+            ${hsSvgDot(3, 128, 256, 'motherboard')}
+            ${hsSvgDot(4, 528, 324, 'motherboard')}
+            ${hsSvgDot(5, 427, 275, 'motherboard')}
+            ${hsSvgDot(6, 215, 355, 'motherboard')}
+            ${hsSvgDot(7, 534, 90, 'motherboard')}
+            ${hsSvgDot(8, 52, 65, 'motherboard')}
+          </svg>`;
+      } else if (currentBedahDevice === 'cpu') {
+        stage.innerHTML = `<svg viewBox="0 0 460 350" class="w-full max-w-[440px] h-auto drop-shadow-2xl">
+          <rect x="120" y="30" width="225" height="285" rx="14" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+          <polygon points="345,30 390,48 390,300 345,315" fill="#334155" stroke="#64748B"/>
+          <circle cx="368" cy="68" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+          <rect x="360" y="105" width="16" height="6" rx="1" fill="#0EA5E9"/>
+          <circle cx="364" cy="140" r="3.5" fill="#10B981"/><circle cx="373" cy="140" r="3.5" fill="#F43F5E"/>
+          <g opacity="${cpuCaseOpen ? '1' : '0.45'}">
+            <rect x="138" y="50" width="188" height="190" rx="8" fill="#065F46" stroke="#10B981" stroke-width="2"/>
+            <circle cx="205" cy="145" r="34" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>
+            <g class="spin-fan"><path d="M205 145 L195 117 Q205 112 215 117 Z" fill="#38BDF8"/><path d="M205 145 L233 135 Q238 145 233 155 Z" fill="#38BDF8"/><path d="M205 145 L215 173 Q205 178 195 173 Z" fill="#38BDF8"/><path d="M205 145 L177 155 Q172 145 177 135 Z" fill="#38BDF8"/></g>
+            <rect x="138" y="250" width="110" height="50" rx="6" fill="#0F172A" stroke="#64748B" stroke-width="2"/>
+            <text x="193" y="279" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="800">PSU 500W</text>
+          </g>
+          ${hsSvgDot(1, 392, 68, 'cpu')}${hsSvgDot(2, 392, 110, 'cpu')}${hsSvgDot(3, 392, 145, 'cpu')}${hsSvgDot(4, 155, 82, 'cpu')}${hsSvgDot(5, 205, 145, 'cpu')}${hsSvgDot(6, 193, 275, 'cpu')}
+        </svg>`;
+      } else if (currentBedahDevice === 'monitor') {
+        stage.innerHTML = `<svg viewBox="0 0 480 330" class="w-full max-w-[460px] h-auto drop-shadow-2xl">
+          <rect x="218" y="245" width="44" height="50" fill="#94A3B8"/>
+          <polygon points="155,305 325,305 305,290 175,290" fill="#64748B"/>
+          <rect x="40" y="24" width="400" height="226" rx="16" fill="#0F172A"/>
+          <rect x="52" y="36" width="376" height="192" rx="6" fill="#0284C7"/>
+          <text x="240" y="135" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900">Layar Monitor (Output)</text>
+          <circle cx="410" cy="240" r="4" fill="#10B981"/>
+          ${hsSvgDot(1, 240, 115, 'monitor')}${hsSvgDot(2, 48, 38, 'monitor')}${hsSvgDot(3, 410, 240, 'monitor')}${hsSvgDot(4, 240, 295, 'monitor')}
+        </svg>`;
+      } else if (currentBedahDevice === 'keyboard') {
+        stage.innerHTML = `<svg viewBox="0 0 600 220" class="w-full max-w-[580px] h-auto drop-shadow-2xl">
+          <rect x="12" y="20" width="576" height="180" rx="16" fill="#1E293B" stroke="#475569" stroke-width="3"/>
+          <rect x="30" y="38" width="390" height="26" rx="5" fill="#7C3AED"/><text x="225" y="55" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">F1 – F12 (Function Keys)</text>
+          <rect x="30" y="72" width="390" height="108" rx="8" fill="#0284C7"/><text x="225" y="130" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">Tombol Huruf &amp; Angka (QWERTY)</text>
+          <rect x="432" y="72" width="60" height="108" rx="8" fill="#0D9488"/><text x="462" y="130" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">Panah</text>
+          <rect x="502" y="72" width="68" height="108" rx="8" fill="#10B981"/><text x="536" y="130" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">NumPad</text>
+          ${hsSvgDot(1, 225, 42, 'keyboard')}${hsSvgDot(2, 225, 118, 'keyboard')}${hsSvgDot(3, 462, 118, 'keyboard')}${hsSvgDot(4, 536, 118, 'keyboard')}
+        </svg>`;
+      } else {
+        stage.innerHTML = mouseFlipBottom ? `<svg viewBox="0 0 320 320" class="w-full max-w-[300px] h-auto drop-shadow-2xl">
+          <rect x="80" y="30" width="160" height="260" rx="80" fill="#1E293B" stroke="#475569" stroke-width="4"/>
+          <circle cx="160" cy="160" r="28" fill="#EF4444" opacity="0.45"/><circle cx="160" cy="160" r="10" fill="#FF3B30"/>
+          <text x="160" y="218" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="800">SENSOR OPTIK</text>
+          ${hsSvgDot(4, 195, 155, 'mouse')}
+        </svg>` : `<svg viewBox="0 0 320 320" class="w-full max-w-[300px] h-auto drop-shadow-2xl">
+          <rect x="80" y="30" width="160" height="260" rx="80" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+          <line x1="160" y1="30" x2="160" y2="145" stroke="#475569" stroke-width="3"/>
+          <rect x="148" y="65" width="24" height="55" rx="12" fill="#0F172A"/>
+          ${hsSvgDot(1, 118, 85, 'mouse')}${hsSvgDot(2, 202, 85, 'mouse')}${hsSvgDot(3, 160, 92, 'mouse')}
+        </svg>`;
+      }
+    }
+
+    function renderHotspotList() {
+      document.getElementById('hotspotList').innerHTML = bedahHotspots[currentBedahDevice].map(h => `
+        <button onclick="triggerHotspot('${currentBedahDevice}', ${h.num})" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-skybrand-50 border border-slate-200 flex items-center gap-2 transition">
+          <span class="w-6 h-6 rounded-lg bg-aksen-500 text-white text-xs font-black flex items-center justify-center shrink-0">${h.num}</span>
+          <span class="text-xs font-bold text-navy-900">${h.title}</span>
+        </button>
+      `).join('');
+    }
+
+    function triggerHotspot(dev, num) {
+      const data = bedahHotspots[dev].find(h => h.num === num);
+      if (!data) return;
+      if (dev === 'motherboard') { activeMbPart = num; renderBedahSVG(); }
+      if (dev === 'cpu' && num >= 4 && !cpuCaseOpen) { cpuCaseOpen = true; renderBedahToolbar(); renderBedahSVG(); }
+      if (dev === 'mouse' && num === 4 && !mouseFlipBottom) { mouseFlipBottom = true; renderBedahToolbar(); renderBedahSVG(); }
+      showHotspot(data, true);
+      addScore(5, `hs_${dev}_${num}`, `+5 poin mengenal ${data.title}`);
+    }
+
+    function showHotspot(data, autoSpeak) {
+      activeHotspotData = data;
+      document.getElementById('hsBadge').textContent = data.num;
+      document.getElementById('hsIcon').textContent = data.icon;
+      document.getElementById('hsTitle').textContent = data.title;
+      document.getElementById('hsDesc').textContent = data.desc;
+      if (autoSpeak) speakActiveHotspot();
+    }
+    function speakActiveHotspot() {
+      if (activeHotspotData) speakText(`${activeHotspotData.title}. ${activeHotspotData.desc}`, document.getElementById('hsSpeakBtn'));
+    }
+
+    // ---------- TAHAP 3: KUIS (TERACAK UNTUK 167 SISWA) ----------
+    function switchQuizMode(mode) {
+      ['tf','dnd','match','short'].forEach(m => {
+        document.getElementById('quiz-' + m).classList.toggle('hidden', m !== mode);
+        document.getElementById('qtab-' + m).classList.toggle('active', m === mode);
+      });
+    }
+
+    const tfQuestions = [
+      { q: 'Keyboard dan Mouse adalah perangkat Input Device.', a: true, exp: 'Benar! Keduanya memasukkan perintah ke komputer.' },
+      { q: 'RAM menyimpan file tugas secara permanen saat listrik mati.', a: false, exp: 'Salah! RAM bersifat sementara.' },
+      { q: 'Windows dan Linux adalah contoh Software.', a: true, exp: 'Benar! Keduanya adalah Sistem Operasi.' },
+      { q: 'Baterai CMOS pada motherboard berfungsi menjaga jam & BIOS.', a: true, exp: 'Benar! Baterai CMOS memberi daya kecil pada memori BIOS.' },
+      { q: 'Siswa yang memakai komputer bukan termasuk Brainware.', a: false, exp: 'Salah! Semua pengguna manusia adalah Brainware.' },
+      { q: 'Tombol Backspace menghapus huruf di kiri kursor.', a: true, exp: 'Benar! Backspace ke kiri, Delete ke kanan.' },
+      { q: 'Monitor dan Speaker adalah Output Device.', a: true, exp: 'Benar! Keduanya menyajikan hasil olahan.' },
+      { q: 'Socket CPU adalah tempat memasang kabel mouse.', a: false, exp: 'Salah! Socket CPU tempat memasang prosesor.' }
+    ];
+    let tfPoints = 0;
+    function initTF() {
+      const shuffledTF = [...tfQuestions].sort(() => Math.random() - 0.5);
+      tfQuestions.length = 0;
+      tfQuestions.push(...shuffledTF);
+      document.getElementById('tfList').innerHTML = tfQuestions.map((item, i) => `
+        <div id="tf-card-${i}" class="bg-white border-2 border-slate-200 rounded-2xl p-3.5">
+          <p class="font-bold text-xs sm:text-sm text-navy-900">${i+1}. ${item.q}</p>
+          <div class="flex gap-2 mt-2.5">
+            <button onclick="answerTF(${i}, true)" class="flex-1 py-1.5 rounded-xl bg-toska-50 border border-toska-300 text-toska-700 font-bold text-xs">✓ Benar</button>
+            <button onclick="answerTF(${i}, false)" class="flex-1 py-1.5 rounded-xl bg-red-50 border border-red-300 text-red-700 font-bold text-xs">✕ Salah</button>
+          </div>
+          <div id="tf-fb-${i}" class="hidden mt-2 text-xs font-semibold"></div>
+        </div>
+      `).join('');
+    }
+    function answerTF(i, choice) {
+      const card = document.getElementById('tf-card-' + i);
+      if (card.dataset.done) return;
+      card.dataset.done = '1';
+      const fb = document.getElementById('tf-fb-' + i);
+      fb.classList.remove('hidden');
+      if (choice === tfQuestions[i].a) {
+        tfPoints += 10; document.getElementById('tfScore').textContent = tfPoints;
+        fb.className = 'mt-2 text-xs font-bold text-toska-700'; fb.textContent = '🎉 ' + tfQuestions[i].exp;
+        addScore(10, 'tf_' + i);
+      } else {
+        fb.className = 'mt-2 text-xs font-bold text-red-600'; fb.textContent = '💡 ' + tfQuestions[i].exp;
+      }
+    }
+
+    const dndItems = [
+      { id: 'd1', name: '⌨️ Keyboard', cat: 'input' }, { id: 'd2', name: '🖱️ Mouse', cat: 'input' },
+      { id: 'd3', name: '⚙️ CPU', cat: 'process' }, { id: 'd4', name: '💾 SSD', cat: 'process' },
+      { id: 'd5', name: '🖥️ Monitor', cat: 'output' }, { id: 'd6', name: '🖨️ Printer', cat: 'output' },
+      { id: 'd7', name: '🪟 Windows', cat: 'software' }, { id: 'd8', name: '🛡️ Antivirus', cat: 'software' },
+      { id: 'd9', name: '👨‍💻 Programmer', cat: 'brainware' }, { id: 'd10', name: '🧑‍🔧 Teknisi', cat: 'brainware' }
+    ];
+    let selectedDndId = null, dndCorrectCount = 0;
+    function initDragDrop() {
+      selectedDndId = null; dndCorrectCount = 0;
+      document.getElementById('dndScore').textContent = '0';
+      document.querySelectorAll('.zone-items').forEach(z => z.innerHTML = '');
+      document.getElementById('dndPool').innerHTML = [...dndItems].sort(() => Math.random()-0.5).map(item => `
+        <div id="${item.id}" draggable="true" data-cat="${item.cat}" ondragstart="event.dataTransfer.setData('text',this.id)" onclick="selectDndItem('${item.id}')" class="draggable-item px-3 py-1.5 rounded-xl bg-white border-2 border-slate-300 font-bold text-xs">${item.name}</div>
+      `).join('');
+      document.querySelectorAll('.drop-zone').forEach(z => {
+        z.ondragover = e => { e.preventDefault(); z.classList.add('over'); };
+        z.ondragleave = () => z.classList.remove('over');
+        z.ondrop = e => { e.preventDefault(); z.classList.remove('over'); checkDrop(e.dataTransfer.getData('text'), z.dataset.cat); };
+      });
+    }
+    function selectDndItem(id) {
+      document.querySelectorAll('.draggable-item').forEach(el => el.classList.remove('selected'));
+      selectedDndId = id; document.getElementById(id).classList.add('selected');
+    }
+    function placeSelectedInto(cat) { if (selectedDndId) { checkDrop(selectedDndId, cat); selectedDndId = null; } }
+    function checkDrop(id, cat) {
+      const el = document.getElementById(id);
+      if (!el || el.parentElement.id !== 'dndPool') return;
+      if (el.dataset.cat === cat) {
+        document.querySelector(`.drop-zone[data-cat="${cat}"] .zone-items`).appendChild(el);
+        el.draggable = false; el.classList.remove('selected');
+        dndCorrectCount++; document.getElementById('dndScore').textContent = dndCorrectCount;
+        addScore(10, 'dnd_' + id, 'Tepat! +10 poin');
+      } else showToast('Coba kotak kategori lain!', 'error');
+    }
+
+    const matchPairs = [
+      { id: 'm1', left: 'Socket CPU', right: 'Tempat memasang otak komputer' },
+      { id: 'm2', left: 'Slot RAM', right: 'Memori kerja sementara' },
+      { id: 'm3', left: 'Port SATA', right: 'Penghubung SSD/Harddisk' },
+      { id: 'm4', left: 'Baterai CMOS', right: 'Menyimpan jam & BIOS' },
+      { id: 'm5', left: 'Backspace', right: 'Hapus huruf di kiri kursor' },
+      { id: 'm6', left: 'Scroll Wheel', right: 'Roda gulir layar mouse' }
+    ];
+    let activeLeft = null, matchCount = 0;
+    function initMatching() {
+      activeLeft = null; matchCount = 0; document.getElementById('matchScore').textContent = '0';
+      document.getElementById('matchLeft').innerHTML = [...matchPairs].sort(()=>Math.random()-0.5).map(p => `<button id="ml-${p.id}" onclick="selectLeft('${p.id}')" class="w-full text-left px-4 py-2.5 rounded-xl bg-white border-2 border-indigo-200 font-bold text-xs">${p.left}</button>`).join('');
+      document.getElementById('matchRight').innerHTML = [...matchPairs].sort(()=>Math.random()-0.5).map(p => `<button id="mr-${p.id}" onclick="selectRight('${p.id}')" class="w-full text-left px-4 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 text-xs">${p.right}</button>`).join('');
+    }
+    function selectLeft(id) { activeLeft = id; document.querySelectorAll('#matchLeft button').forEach(b=>b.classList.remove('border-aksen-500')); document.getElementById('ml-'+id).classList.add('border-aksen-500'); }
+    function selectRight(id) {
+      if (!activeLeft) return;
+      if (activeLeft === id) {
+        document.getElementById('ml-'+id).className = document.getElementById('mr-'+id).className = 'w-full text-left px-4 py-2.5 rounded-xl bg-toska-100 border-2 border-toska-500 font-bold text-xs';
+        matchCount++; document.getElementById('matchScore').textContent = matchCount;
+        addScore(10, 'match_'+id, 'Cocok! +10 poin'); activeLeft = null;
+      } else showToast('Belum cocok!', 'error');
+    }
+
+    const shortQuestions = [
+      { q: 'Otak komputer disebut?', ans: ['cpu', 'prosesor', 'processor'] },
+      { q: 'Manusia pemakai komputer disebut?', ans: ['brainware', 'user', 'operator'] },
+      { q: 'Papan induk di dalam casing CPU?', ans: ['motherboard', 'mainboard'] },
+      { q: 'Tombol keyboard untuk baris baru?', ans: ['enter'] },
+      { q: 'Program pencegah virus komputer?', ans: ['antivirus', 'anti virus'] },
+      { q: 'Baterai bulat penyimpan jam di motherboard?', ans: ['cmos', 'baterai cmos'] }
+    ];
+    let shortPoints = 0;
+    function initShort() {
+      const shuffledShort = [...shortQuestions].sort(() => Math.random() - 0.5);
+      shortQuestions.length = 0;
+      shortQuestions.push(...shuffledShort);
+      document.getElementById('shortList').innerHTML = shortQuestions.map((item, i) => `
+        <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5">
+          <p class="font-bold text-xs text-navy-900">${i+1}. ${item.q}</p>
+          <div class="flex gap-2 mt-2">
+            <input id="sh-in-${i}" type="text" placeholder="Ketik..." class="flex-1 px-3 py-1.5 rounded-xl border text-xs" />
+            <button onclick="checkShort(${i})" class="px-3 py-1.5 rounded-xl bg-aksen-500 text-white font-bold text-xs">Cek</button>
+          </div>
+          <div id="sh-fb-${i}" class="hidden mt-1.5 text-xs font-bold"></div>
+        </div>
+      `).join('');
+    }
+    function checkShort(i) {
+      const inp = document.getElementById('sh-in-'+i);
+      const fb = document.getElementById('sh-fb-'+i);
+      fb.classList.remove('hidden');
+      if (shortQuestions[i].ans.includes(inp.value.trim().toLowerCase())) {
+        fb.className = 'mt-1.5 text-xs font-bold text-toska-700'; fb.textContent = '✓ Benar!';
+        if (!scoredEvents.has('sh_'+i)) { shortPoints += 10; document.getElementById('shortScore').textContent = shortPoints; addScore(10, 'sh_'+i); }
+      } else { fb.className = 'mt-1.5 text-xs font-bold text-red-600'; fb.textContent = '✕ Coba lagi!'; }
+    }
+
+    // ---------- TAHAP 4: LATIHAN MENGETIK EYD ----------
+    const typingSentences = {
+      mudah: ['Budi belajar komputer di sekolah.', 'Motherboard adalah papan induk komputer.'],
+      sedang: ['Hari ini, kami belajar Hardware, Software, dan Brainware.', 'Apakah kamu sudah mengenal Socket CPU?'],
+      tantangan: ['Di laboratorium komputer, siswa merapikan mouse, keyboard, dan monitor!', 'Menurut Ibu Guru, kita wajib menjaga keamanan kata sandi akun belajar.']
+    };
+    let currentLvl = 'mudah', currentIdx = 0, currentTarget = '', typingTimer = null, typingStartTime = null;
+    function setTypingLevel(lvl) {
+      currentLvl = lvl; currentIdx = 0;
+      document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('lvl-' + lvl).classList.add('active');
+      loadTypingSentence();
+    }
+    function nextTypingSentence() { currentIdx = (currentIdx + 1) % typingSentences[currentLvl].length; loadTypingSentence(); }
+    function loadTypingSentence() {
+      clearInterval(typingTimer); typingStartTime = null;
+      currentTarget = typingSentences[currentLvl][currentIdx];
+      document.getElementById('typingInput').value = '';
+      document.getElementById('typingInput').disabled = false;
+      document.getElementById('typeTime').textContent = '0';
+      document.getElementById('typeWpm').textContent = '0';
+      document.getElementById('typeAcc').textContent = '100';
+      renderTypingGuide('');
+    }
+    function renderTypingGuide(typed) {
+      let html = '', correct = 0;
+      for (let i = 0; i < currentTarget.length; i++) {
+        const ch = currentTarget[i], disp = ch === ' ' ? '&nbsp;' : ch;
+        if (i < typed.length) {
+          if (typed[i] === ch) { correct++; html += `<span class="char-correct">${disp}</span>`; }
+          else html += `<span class="char-wrong">${disp}</span>`;
+        } else if (i === typed.length) html += `<span class="char-current">${disp}</span>`;
+        else html += `<span class="text-slate-400">${disp}</span>`;
+      }
+      document.getElementById('targetSentence').innerHTML = html;
+      document.getElementById('typeAcc').textContent = typed.length ? Math.round((correct/typed.length)*100) : 100;
+      const nextChar = currentTarget[typed.length] || '';
+      const needShift = /[A-Z?!]/.test(nextChar);
+      document.getElementById('key-shift-l').classList.toggle('shift-active', needShift);
+      document.getElementById('key-shift-r').classList.toggle('shift-active', needShift);
+      document.getElementById('key-space').classList.toggle('shift-active', nextChar === ' ');
+      document.getElementById('key-next').textContent = nextChar === ' ' ? '⎵' : (nextChar || '✓');
+      document.getElementById('shiftHint').textContent = !nextChar ? 'Selesai!' : (nextChar === ' ' ? 'Tekan Spasi' : (needShift ? `Tahan Shift + ${nextChar}` : `Tekan ${nextChar}`));
+    }
+    document.getElementById('typingInput').addEventListener('input', e => {
+      const typed = e.target.value;
+      if (!typingStartTime && typed.length > 0) {
+        typingStartTime = Date.now();
+        typingTimer = setInterval(() => {
+          const secs = Math.max(1, Math.floor((Date.now() - typingStartTime)/1000));
+          document.getElementById('typeTime').textContent = secs;
+          const words = document.getElementById('typingInput').value.trim().split(/\s+/).filter(Boolean).length;
+          document.getElementById('typeWpm').textContent = Math.round((words/secs)*60);
+        }, 500);
+      }
+      renderTypingGuide(typed);
+      if (typed === currentTarget) {
+        clearInterval(typingTimer); e.target.disabled = true;
+        addScore(20, `type_${currentLvl}_${currentIdx}`, 'Hebat! Kalimat selesai (+20 poin)');
+      }
+    });
+
+    // ---------- ON LOAD ----------
+    window.onload = function () {
+      filterMateri('all');
+      initTF();
+      initDragDrop();
+      initMatching();
+      initShort();
+      loadTypingSentence();
+      const saved = localStorage.getItem(LS_CURRENT);
+      if (saved) {
+        currentStudent = JSON.parse(saved);
+        loadStudentProgress();
+        document.getElementById('loginScreen').classList.add('hidden');
+        tryOpenStage(1);
+      }
+    };
+  </script>
+</body>
+</html>
